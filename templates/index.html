@@ -1,0 +1,1500 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ cfg.titulo }}</title>
+
+  <!-- Ícone na aba do navegador (favicon) e cor da barra no celular -->
+  <link rel="icon" href="{{ url_for('favicon', v=logo_v) }}" type="{{ favicon_mime }}">
+  <link rel="shortcut icon" href="{{ url_for('favicon', v=logo_v) }}" type="{{ favicon_mime }}">
+  <link rel="apple-touch-icon" href="{{ url_for('favicon', v=logo_v) }}">
+  <meta name="theme-color" content="#d90416">
+
+  <style>
+    /* =====================================================================
+       PALETA EXTRAÍDA DO LOGO IEAV
+       Vermelho coração (#d90416 / #9e0310), Amarelo cruz (#ffea00), Branco
+       ===================================================================== */
+    :root {
+      --cor-primaria: #d90416;          /* Vermelho do coração */
+      --cor-primaria-esc: #960310;      /* Vermelho escuro (gradiente / hover) */
+      --cor-primaria-prof: #6e020b;     /* Vinho profundo para contraste */
+      --cor-primaria-clara: #fdf0f1;    /* Vermelho bem suave */
+      --cor-destaque: #ffea00;          /* Amarelo vibrante da cruz */
+      --cor-destaque-hover: #f0d800;    /* Amarelo hover */
+      --cor-destaque-clara: #fffbd1;    /* Amarelo claro para fundos */
+      --cor-destaque-texto: #2b1800;    /* Texto escuro sobre amarelo */
+      --cor-fundo: #f9f5f5;             /* Fundo geral limpo levemente quente */
+      --cor-superficie: #ffffff;        /* Cartões brancos (batimento) */
+      --cor-borda: #eadede;             /* Bordas suaves */
+      --cor-texto: #1f1718;             /* Texto principal */
+      --cor-texto-suave: #615254;       /* Texto secundário */
+      --cor-ok: #166534;                /* Pago / sucesso (verde distinto) */
+      --cor-ok-bg: #e7f6ec;
+      --cor-alerta: #785b00;            /* Pendente / aviso (amarelo escuro legível) */
+      --cor-alerta-bg: #fff6bf;
+      --cor-erro: #8f0b14;              /* Erro */
+      --cor-erro-bg: #fde8ea;
+      --raio: 14px;
+      --sombra: 0 8px 24px rgba(150, 3, 16, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    a { color: var(--cor-primaria-esc); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ---- Cabeçalho e Navegação ---- */
+    .topbar {
+      background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-primaria-esc) 100%);
+      color: #fff;
+      border-bottom: 4px solid var(--cor-destaque);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(110, 2, 11, 0.2);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: #fff;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 11px;
+      object-fit: contain;
+      background: #fff;
+      padding: 3px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      border: 2px solid var(--cor-destaque);
+      flex-shrink: 0;
+    }
+    .brand-text strong { display: block; font-size: 15.5px; line-height: 1.15; }
+    .brand-text span { font-size: 12px; opacity: 0.92; }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav a, .nav button.nav-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .nav a:hover, .nav button.nav-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+      text-decoration: none;
+    }
+    .nav a.ativo {
+      background: var(--cor-destaque);
+      border-color: var(--cor-destaque);
+      color: var(--cor-destaque-texto);
+    }
+    .nav form { margin: 0; display: inline; }
+    .user-chip {
+      font-size: 12px;
+      opacity: 0.95;
+      padding: 0 6px;
+      font-weight: 600;
+    }
+
+    /* ---- Container e Cards ---- */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .card {
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      box-shadow: var(--sombra);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h1, .card h2, .card h3 {
+      margin: 0 0 10px;
+      color: var(--cor-primaria-esc);
+    }
+    .card h1 { font-size: 22px; }
+    .card h2 { font-size: 18px; }
+    .card h3 { font-size: 15px; }
+    .subtitulo { color: var(--cor-texto-suave); font-size: 13px; margin: 0 0 16px; }
+
+    /* ---- Alertas (Flash) ---- */
+    .flash {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .flash.ok { background: var(--cor-ok-bg); color: var(--cor-ok); border-color: #a9dec0; }
+    .flash.erro { background: var(--cor-erro-bg); color: var(--cor-erro); border-color: #f0b2b7; }
+    .flash.aviso { background: var(--cor-alerta-bg); color: var(--cor-alerta); border-color: #e6d16d; }
+
+    /* ---- Métricas ---- */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--cor-superficie);
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio);
+      padding: 14px 16px;
+      box-shadow: 0 2px 10px rgba(150, 3, 16, 0.04);
+    }
+    .stat .lbl {
+      font-size: 12px;
+      color: var(--cor-texto-suave);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-weight: 600;
+    }
+    .stat .val { font-size: 22px; font-weight: 800; color: var(--cor-primaria-esc); margin-top: 3px; }
+    .stat .det { font-size: 12px; color: var(--cor-texto-suave); margin-top: 2px; }
+    .stat.destaque {
+      background: var(--cor-destaque-clara);
+      border: 2px solid var(--cor-destaque);
+      box-shadow: 0 4px 14px rgba(217, 179, 0, 0.16);
+    }
+    .stat.destaque .lbl { color: var(--cor-alerta); }
+    .stat.destaque .val { color: var(--cor-primaria-prof); }
+
+    /* ---- Formulários ---- */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label.campo {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--cor-texto);
+    }
+    input[type="text"], input[type="password"], input[type="number"],
+    input[type="file"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--cor-borda);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--cor-texto);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cor-primaria);
+      box-shadow: 0 0 0 3px rgba(217, 4, 22, 0.14);
+    }
+    .field { margin-bottom: 14px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primario {
+      background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-primaria-esc) 100%);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(217, 4, 22, 0.22);
+    }
+    .btn-primario:hover {
+      background: linear-gradient(135deg, var(--cor-primaria-esc) 0%, var(--cor-primaria-prof) 100%);
+      text-decoration: none;
+    }
+    .btn-destaque {
+      background: var(--cor-destaque);
+      color: var(--cor-destaque-texto);
+      border-color: #e6d200;
+      box-shadow: 0 3px 10px rgba(230, 210, 0, 0.28);
+    }
+    .btn-destaque:hover { background: var(--cor-destaque-hover); text-decoration: none; }
+    .btn-sec {
+      background: var(--cor-primaria-clara);
+      color: var(--cor-primaria-esc);
+      border-color: var(--cor-borda);
+    }
+    .btn-sec:hover { background: #f8dfe2; text-decoration: none; }
+    .btn-ok { background: var(--cor-ok-bg); color: var(--cor-ok); border-color: #a9dec0; }
+    .btn-ok:hover { background: #d4f0de; text-decoration: none; }
+    /* Botão destrutivo delineado para não confundir visualmente com o botão primário vermelho */
+    .btn-perigo {
+      background: #fff;
+      color: var(--cor-erro);
+      border-color: #e3a7ac;
+    }
+    .btn-perigo:hover { background: var(--cor-erro); color: #fff; border-color: var(--cor-erro); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-bloco { width: 100%; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      background: var(--cor-primaria-clara);
+      color: var(--cor-primaria-esc);
+      border: 1px solid var(--cor-borda);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--cor-destaque); border-color: #e0cc00; color: var(--cor-destaque-texto); }
+
+    .qtd-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .total-pill {
+      background: var(--cor-destaque-clara);
+      border: 2px solid var(--cor-destaque);
+      color: var(--cor-destaque-texto);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    /* ---- Tabelas ---- */
+    .tabela-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--cor-borda);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: var(--cor-primaria-esc);
+      background: var(--cor-primaria-clara);
+    }
+    tr:hover td { background: #fdf9f9; }
+    .acoes { display: flex; gap: 6px; flex-wrap: wrap; }
+    .acoes form { margin: 0; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--cor-ok-bg); color: var(--cor-ok); }
+    .badge.pend { background: var(--cor-alerta-bg); color: var(--cor-alerta); border: 1px solid #ecd66f; }
+    .badge.app { background: var(--cor-primaria-clara); color: var(--cor-primaria-esc); }
+    .badge.imp { background: var(--cor-destaque); color: var(--cor-destaque-texto); }
+    .badge.novo { background: #ffe4e6; color: var(--cor-primaria-prof); border: 1px solid #f7bcc1; }
+
+    /* ---- Progresso & Ranking ---- */
+    .barra-bg {
+      height: 14px;
+      background: #f0e3e4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .barra-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cor-primaria), #ff4b2b, var(--cor-destaque));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .premio-banner {
+      background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-primaria-prof) 100%);
+      color: #fff;
+      border: 3px solid var(--cor-destaque);
+      border-radius: var(--raio);
+      padding: 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .premio-banner .tag {
+      display: inline-block;
+      background: var(--cor-destaque);
+      color: var(--cor-destaque-texto);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .premio-banner h2 { color: #fff; margin: 0; font-size: 22px; }
+    .premio-banner p { margin: 4px 0 0; opacity: 0.94; font-size: 14px; }
+    .premio-valor {
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid var(--cor-destaque);
+      border-radius: 12px;
+      padding: 12px 18px;
+      text-align: center;
+    }
+    .premio-valor span { display: block; font-size: 11px; text-transform: uppercase; opacity: 0.9; }
+    .premio-valor strong { font-size: 26px; color: var(--cor-destaque); }
+
+    .pos-pill {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 13px;
+      background: var(--cor-primaria-clara);
+      color: var(--cor-primaria-esc);
+    }
+    .pos-pill.p1 { background: var(--cor-destaque); color: var(--cor-destaque-texto); box-shadow: 0 2px 8px rgba(230, 210, 0, 0.4); }
+    .pos-pill.p2 { background: #e1dde0; color: #2b2427; }
+    .pos-pill.p3 { background: #f2cfab; color: #543310; }
+
+    /* ---- Linha decorativa de batimento cardíaco ---- */
+    .pulse-divider {
+      width: 100%;
+      max-width: 240px;
+      height: 22px;
+      display: block;
+      margin: 6px auto 0;
+      opacity: 0.9;
+    }
+
+    /* ---- Login ---- */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at top, var(--cor-primaria) 0%, var(--cor-primaria-esc) 55%, var(--cor-primaria-prof) 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--cor-superficie);
+      border-radius: 18px;
+      padding: 30px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      border-top: 6px solid var(--cor-destaque);
+    }
+    .login-logo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .login-logo-box img {
+      height: 108px;
+      width: 108px;
+      object-fit: contain;
+      margin-bottom: 10px;
+      border-radius: 16px;
+      background: #fff;
+      padding: 6px;
+      border: 2px solid var(--cor-borda);
+      box-shadow: 0 4px 14px rgba(217, 4, 22, 0.12);
+    }
+    .login-logo-box h1 { margin: 0; font-size: 21px; color: var(--cor-primaria-esc); }
+    .login-logo-box p { margin: 4px 0 0; font-size: 13px; color: var(--cor-texto-suave); }
+
+    /* ---- Sorteador ---- */
+    .palco {
+      background: linear-gradient(145deg, var(--cor-primaria) 0%, var(--cor-primaria-prof) 100%);
+      color: #fff;
+      border: 4px solid var(--cor-destaque);
+      border-radius: 18px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(150, 3, 16, 0.25);
+    }
+    .palco-logo {
+      height: 82px;
+      width: 82px;
+      object-fit: contain;
+      background: #fff;
+      padding: 6px;
+      border-radius: 14px;
+      border: 2px solid var(--cor-destaque);
+      margin-bottom: 10px;
+    }
+    .palco-numero {
+      font-size: clamp(44px, 10vw, 76px);
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--cor-destaque);
+      margin: 10px 0 6px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+    }
+    .palco-ganhador { font-size: 24px; font-weight: 800; min-height: 32px; }
+    .palco-det { font-size: 14px; opacity: 0.94; min-height: 22px; margin-bottom: 16px; }
+    .palco-controles {
+      max-width: 440px;
+      margin: 0 auto;
+      display: grid;
+      gap: 10px;
+    }
+    .palco-controles input {
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* ---- Upload Box ---- */
+    .upload-box {
+      border: 2px dashed #e2a5ab;
+      background: var(--cor-primaria-clara);
+      border-radius: var(--raio);
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .upload-box strong { color: var(--cor-primaria-esc); display: block; margin-bottom: 6px; }
+
+    .logo-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .logo-preview-wrap img {
+      height: 78px;
+      width: 78px;
+      object-fit: contain;
+      border: 2px solid var(--cor-borda);
+      border-radius: 12px;
+      padding: 6px;
+      background: #fff;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .check-inline input { width: 18px; height: 18px; accent-color: var(--cor-primaria); }
+
+    .paginacao {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    .rodape {
+      text-align: center;
+      font-size: 12px;
+      color: var(--cor-texto-suave);
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+
+{% if tela == 'login' %}
+  {# ======================== TELA DE LOGIN ======================== #}
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo-box">
+        <img src="{{ url_for('logo', v=logo_v) }}" alt="Logo IEAV">
+        <h1>{{ cfg.titulo }}</h1>
+        <p>Prêmio: {{ cfg.premio_principal }} • {{ VALOR_UNIDADE|brl }} por nome</p>
+        <svg class="pulse-divider" viewBox="0 0 240 24" aria-hidden="true">
+          <polyline points="0,12 72,12 80,6 88,19 98,2 108,21 116,12 150,12" fill="none" stroke="#d90416" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon points="148,7 160,12 148,17" fill="#d90416"/>
+          <line x1="168" y1="12" x2="240" y2="12" stroke="#e6d200" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      {% for cat, msg in get_flashed_messages(with_categories=true) %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+
+      <form method="post" action="{{ url_for('login') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="field">
+          <label class="campo" for="nome">Usuário</label>
+          <input id="nome" name="nome" type="text" value="{{ nome_digitado }}"
+                 placeholder="Alan ou Vitória" autocomplete="username" required>
+          <div class="chips">
+            <button type="button" class="chip" onclick="document.getElementById('nome').value='Alan'; document.getElementById('senha').focus();">Alan</button>
+            <button type="button" class="chip" onclick="document.getElementById('nome').value='Vitória'; document.getElementById('senha').focus();">Vitória</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="campo" for="senha">Senha</label>
+          <input id="senha" name="senha" type="password" placeholder="Digite sua senha" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primario btn-bloco">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+{% else %}
+  {# ======================== LAYOUT AUTENTICADO ======================== #}
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('vender') }}">
+        <img class="brand-logo" src="{{ url_for('logo', v=logo_v) }}" alt="Logo IEAV">
+        <div class="brand-text">
+          <strong>{{ cfg.titulo }}</strong>
+          <span>{{ cfg.premio_principal }} • {{ VALOR_UNIDADE|brl }}/nome</span>
+        </div>
+      </a>
+
+      <nav class="nav">
+        {% if usuario %}
+          <a href="{{ url_for('vender') }}" class="{{ 'ativo' if tela == 'vender' else '' }}">Registrar venda</a>
+          <a href="{{ url_for('ranking') }}" class="{{ 'ativo' if tela == 'ranking' else '' }}">Ranking</a>
+          <a href="{{ url_for('sorteio') }}" class="{{ 'ativo' if tela == 'sorteio' else '' }}">Sorteador</a>
+          <a href="{{ url_for('admin_importar') }}" class="{{ 'ativo' if tela == 'importar' else '' }}">Importar Excel</a>
+          <a href="{{ url_for('admin_banco') }}" class="{{ 'ativo' if tela == 'banco' else '' }}">Banco &amp; Config</a>
+          <a href="{{ url_for('trocar_senha') }}" class="{{ 'ativo' if tela == 'senha' else '' }}">Senha</a>
+          <span class="user-chip">Olá, {{ usuario.nome }}</span>
+          <form method="post" action="{{ url_for('sair') }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button type="submit" class="nav-btn">Sair</button>
+          </form>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% for cat, msg in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+
+    {# ======================== TELA: VENDER ======================== #}
+    {% if tela == 'vender' %}
+      <section class="stats">
+        <div class="stat destaque">
+          <div class="lbl">Arrecadado (Pagos)</div>
+          <div class="val">{{ res.arrecadado|brl }}</div>
+          <div class="det">{{ res.pagos }} nomes pagos • Meta {{ res.meta|brl }} ({{ res.pct }}%)</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Pendentes</div>
+          <div class="val">{{ res.pendentes }}</div>
+          <div class="det">{{ (res.pendentes * VALOR_UNIDADE)|brl }} aguardando</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Líder (Prêmio {{ cfg.premio_vendedor|brl }})</div>
+          <div class="val">
+            {% if res.lideres %}
+              {{ res.lideres[0].nome }}{% if res.lideres|length > 1 %} +{{ res.lideres|length - 1 }}{% endif %}
+            {% else %}
+              —
+            {% endif %}
+          </div>
+          <div class="det">
+            {% if res.lideres %}{{ res.lideres[0].qtd }} nomes vendidos{% else %}Sem vendas pagas ainda{% endif %}
+          </div>
+        </div>
+      </section>
+
+      <div class="card">
+        <h1>Registrar nova venda</h1>
+        <p class="subtitulo">Cada nome custa <strong>{{ VALOR_UNIDADE|brl }}</strong>. Quem vender mais nomes leva <strong>{{ cfg.premio_vendedor|brl }}</strong>.</p>
+
+        <form method="post" action="{{ url_for('vender') }}" id="formVenda">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="campo" for="vendedor_id">Vendedor (pontua no ranking)</label>
+              <select id="vendedor_id" name="vendedor_id">
+                {% for v in vendedores %}
+                  <option value="{{ v.id }}" {{ 'selected' if (form.get('vendedor_id')|string == v.id|string) or (not form.get('vendedor_id') and v.id == vend_sel_id) else '' }}>
+                    {{ v.nome }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label class="campo" for="vendedor_novo">Ou cadastrar novo vendedor (opcional)</label>
+              <input id="vendedor_novo" name="vendedor_novo" type="text" value="{{ form.get('vendedor_novo', '') }}"
+                     placeholder="Deixe vazio para usar o selecionado acima">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="campo" for="comprador">Nome do comprador (vai para o sorteio)</label>
+              <input id="comprador" name="comprador" type="text" value="{{ form.get('comprador', '') }}"
+                     placeholder="Ex.: Maria Oliveira" required>
+            </div>
+            <div class="field">
+              <label class="campo" for="contato">Contato (WhatsApp / Telefone)</label>
+              <input id="contato" name="contato" type="text" value="{{ form.get('contato', '') }}"
+                     placeholder="Ex.: (11) 99999-9999">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="campo" for="qtd">Quantidade de nomes</label>
+              <div class="qtd-row">
+                <button type="button" class="btn btn-sec" onclick="ajustarQtd(-1)">−</button>
+                <input id="qtd" name="qtd" type="number" min="1" max="200" step="1"
+                       value="{{ form.get('qtd', '1') }}" oninput="atualizarTotal()" required>
+                <button type="button" class="btn btn-sec" onclick="ajustarQtd(1)">+</button>
+                <span class="total-pill" id="totalLabel">{{ VALOR_UNIDADE|brl }}</span>
+              </div>
+              <div class="chips">
+                <button type="button" class="chip" onclick="setQtd(1)">1 ({{ (1 * VALOR_UNIDADE)|brl }})</button>
+                <button type="button" class="chip" onclick="setQtd(2)">2 ({{ (2 * VALOR_UNIDADE)|brl }})</button>
+                <button type="button" class="chip" onclick="setQtd(3)">3 ({{ (3 * VALOR_UNIDADE)|brl }})</button>
+                <button type="button" class="chip" onclick="setQtd(5)">5 ({{ (5 * VALOR_UNIDADE)|brl }})</button>
+                <button type="button" class="chip" onclick="setQtd(10)">10 ({{ (10 * VALOR_UNIDADE)|brl }})</button>
+              </div>
+            </div>
+
+            <div class="field" style="display:flex; flex-direction:column; justify-content:center;">
+              <label class="check-inline" style="margin-bottom:10px;">
+                <input type="checkbox" name="pago" value="1" {{ 'checked' if (not form or form.get('pago') == '1') else '' }}>
+                Pagamento confirmado (entra no ranking e no sorteio)
+              </label>
+              <button type="submit" class="btn btn-primario">Salvar venda</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Últimos registros</h2>
+        <div class="tabela-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Números</th>
+                <th>Vendedor</th>
+                <th>Comprador</th>
+                <th>Contato</th>
+                <th>Qtd / Valor</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in ultimas %}
+                <tr>
+                  <td>
+                    {% if r.n_ini == r.n_fim %}
+                      #{{ r.n_ini|numero }}
+                    {% else %}
+                      #{{ r.n_ini|numero }}–#{{ r.n_fim|numero }}
+                    {% endif %}
+                    <br><span class="badge {{ 'imp' if r.origem == 'importado' else 'app' }}">{{ 'Excel' if r.origem == 'importado' else 'Manual' }}</span>
+                  </td>
+                  <td><strong>{{ r.vendedor }}</strong></td>
+                  <td>{{ r.comprador }}</td>
+                  <td>{{ r.contato or '—' }}</td>
+                  <td>{{ r.qtd }} {{ 'nome' if r.qtd == 1 else 'nomes' }}<br><small>{{ (r.qtd * VALOR_UNIDADE)|brl }}</small></td>
+                  <td>
+                    {% if r.pagos == r.qtd %}
+                      <span class="badge ok">Pago</span>
+                    {% else %}
+                      <span class="badge pend">Pendente ({{ r.qtd - r.pagos }})</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="acoes">
+                      {% if r.pagos < r.qtd %}
+                        <form method="post" action="{{ url_for('confirmar_compra', cid=r.compra_id) }}">
+                          <input type="hidden" name="csrf" value="{{ csrf }}">
+                          <button class="btn btn-ok btn-sm" type="submit">Confirmar</button>
+                        </form>
+                      {% endif %}
+                      <form method="post" action="{{ url_for('excluir_compra', cid=r.compra_id) }}"
+                            onsubmit="return confirm('Excluir este registro e seus {{ r.qtd }} nomes?');">
+                        <input type="hidden" name="csrf" value="{{ csrf }}">
+                        <button class="btn btn-perigo btn-sm" type="submit">Excluir</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="7" style="text-align:center; color:var(--cor-texto-suave); padding:22px;">Nenhuma venda registrada ainda. Cadastre acima ou importe uma planilha Excel.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    {# ======================== TELA: RANKING ======================== #}
+    {% elif tela == 'ranking' %}
+      <div class="premio-banner">
+        <div>
+          <span class="tag">Prêmio para o 1º lugar</span>
+          {% if res.lideres|length == 1 %}
+            <h2>{{ res.lideres[0].nome }} lidera com {{ res.lideres[0].qtd }} nomes!</h2>
+            <p>
+              Vantagem de <strong>{{ res.lideres[0].qtd - res.segundo_qtd }}</strong>
+              {{ 'nome' if (res.lideres[0].qtd - res.segundo_qtd) == 1 else 'nomes' }}
+              sobre o 2º lugar • {{ res.lideres[0].valor|brl }} arrecadados.
+            </p>
+          {% elif res.lideres|length > 1 %}
+            <h2>Empate na liderança!</h2>
+            <p>
+              {{ res.lideres|map(attribute='nome')|join(', ') }} estão empatados com
+              <strong>{{ res.lideres[0].qtd }} nomes pagos</strong> cada.
+            </p>
+          {% else %}
+            <h2>Quem vender mais nomes leva {{ cfg.premio_vendedor|brl }}!</h2>
+            <p>Assim que as primeiras vendas pagas forem lançadas ou importadas do Excel, o líder aparece aqui.</p>
+          {% endif %}
+        </div>
+        <div class="premio-valor">
+          <span>Bônus 1º Lugar</span>
+          <strong>{{ cfg.premio_vendedor|brl }}</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <h2 style="margin:0;">Progresso da arrecadação ({{ cfg.premio_principal }})</h2>
+            <p class="subtitulo" style="margin:4px 0 0;">
+              <strong>{{ res.arrecadado|brl }}</strong> de {{ res.meta|brl }} ({{ res.pct }}%)
+              {% if res.falta > 0 %}
+                • Faltam {{ res.falta|brl }} ({{ res.faltam_nomes }} nomes)
+              {% else %}
+                • Meta atingida!
+              {% endif %}
+              {% if res.pendentes > 0 %}
+                • {{ res.pendentes }} pendente(s)
+              {% endif %}
+            </p>
+          </div>
+          <a href="{{ url_for('admin_importar') }}" class="btn btn-destaque">Importar planilha Excel</a>
+        </div>
+        <div class="barra-bg">
+          <div class="barra-fill" style="width: {{ res.pct }}%;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ranking de vendedores</h2>
+        <div class="tabela-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:60px;">Pos.</th>
+                <th>Vendedor</th>
+                <th>Nomes pagos</th>
+                <th>Pendentes</th>
+                <th>Total vendido</th>
+                <th style="width:30%;">Desempenho</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in res.ranking %}
+                <tr>
+                  <td>
+                    {% if r.pos > 0 %}
+                      <span class="pos-pill {{ 'p1' if r.pos == 1 else ('p2' if r.pos == 2 else ('p3' if r.pos == 3 else '')) }}">{{ r.pos }}º</span>
+                    {% else %}
+                      <span class="pos-pill">—</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <strong>{{ r.nome }}</strong>
+                    {% if r.pos == 1 and r.qtd > 0 %}
+                      <span class="badge imp">Prêmio {{ cfg.premio_vendedor|brl }}</span>
+                    {% endif %}
+                  </td>
+                  <td><strong>{{ r.qtd }}</strong></td>
+                  <td>{{ r.pend }}</td>
+                  <td>{{ r.valor|brl }}</td>
+                  <td>
+                    <div class="barra-bg" style="height:10px; margin:0;">
+                      <div class="barra-fill" style="width: {{ (r.qtd * 100 // res.maior) if r.qtd > 0 else 0 }}%;"></div>
+                    </div>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="6" style="text-align:center; color:var(--cor-texto-suave); padding:24px;">Ainda não há vendas para montar o ranking.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    {# ======================== TELA: SORTEIO ======================== #}
+    {% elif tela == 'sorteio' %}
+      <section class="palco">
+        <img class="palco-logo" src="{{ url_for('logo', v=logo_v) }}" alt="Logo IEAV">
+        <div style="font-size:13px; text-transform:uppercase; letter-spacing:1.2px; opacity:0.92;">
+          Sorteio Oficial • <span id="qtdElegiveis">{{ elegiveis }}</span> nomes pagos elegíveis
+        </div>
+        <svg class="pulse-divider" viewBox="0 0 240 24" aria-hidden="true">
+          <polyline points="0,12 84,12 92,6 100,19 110,2 120,21 128,12 162,12" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon points="160,7 172,12 160,17" fill="#ffffff"/>
+          <line x1="180" y1="12" x2="240" y2="12" stroke="#ffea00" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <div class="palco-numero" id="palcoNum">----</div>
+        <div class="palco-ganhador" id="palcoNome">Pronto para sortear</div>
+        <div class="palco-det" id="palcoDet">Apenas nomes confirmados e ainda não sorteados participam.</div>
+
+        <div class="palco-controles">
+          <input type="text" id="inputPremio" value="{{ cfg.premio_principal }}" maxlength="80"
+                 placeholder="Nome do prêmio (ex.: TV 77 polegadas)">
+          <button type="button" class="btn btn-destaque" id="btnSortear" onclick="realizarSorteio()"
+                  {{ 'disabled' if elegiveis == 0 else '' }}>
+            Sortear agora
+          </button>
+        </div>
+      </section>
+
+      <div class="card">
+        <h2>Histórico de sorteios</h2>
+        <div class="tabela-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Número</th>
+                <th>Prêmio</th>
+                <th>Ganhador</th>
+                <th>Vendedor</th>
+                <th>Contato</th>
+                <th>Data</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="histBody">
+              {% for s in historico %}
+                <tr>
+                  <td><strong>#{{ s.numero|numero }}</strong></td>
+                  <td>{{ s.premio }}</td>
+                  <td><strong>{{ s.comprador }}</strong></td>
+                  <td>{{ s.vendedor }}</td>
+                  <td>{{ s.contato or '—' }}</td>
+                  <td>{{ s.sorteado_em|quando }}</td>
+                  <td>
+                    <form method="post" action="{{ url_for('excluir_sorteio', sid=s.id) }}"
+                          onsubmit="return confirm('Desfazer este sorteio e devolver o número para a urna?');">
+                      <input type="hidden" name="csrf" value="{{ csrf }}">
+                      <button type="submit" class="btn btn-perigo btn-sm">Desfazer</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}
+                <tr id="histVazio"><td colspan="7" style="text-align:center; color:var(--cor-texto-suave); padding:20px;">Nenhum sorteio realizado ainda.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    {# ======================== TELA: IMPORTAR EXCEL ======================== #}
+    {% elif tela == 'importar' %}
+      {% if etapa == 'form' %}
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <div>
+              <h1 style="margin:0;">Importar lista pelo Excel</h1>
+              <p class="subtitulo" style="margin:4px 0 0;">Envie uma planilha <strong>.xlsx</strong> (ou <strong>.csv</strong>) para atualizar o ranking e a urna do sorteio.</p>
+            </div>
+            <a href="{{ url_for('baixar_modelo_xlsx') }}" class="btn btn-destaque">Baixar planilha modelo (.xlsx)</a>
+          </div>
+
+          {% if avisos %}
+            <div class="flash aviso">
+              <strong>Avisos da leitura:</strong>
+              <ul style="margin:6px 0 0; padding-left:18px;">
+                {% for a in avisos %}<li>{{ a }}</li>{% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('admin_importar') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="acao" value="previa">
+
+            <div class="upload-box">
+              <strong>Selecione sua planilha Excel (.xlsx, .xlsm ou .csv)</strong>
+              <p style="font-size:13px; color:var(--cor-texto-suave); margin:0 0 14px;">
+                Você poderá conferir a prévia completa antes de gravar no banco.
+              </p>
+              <input type="file" name="arquivo" accept=".xlsx,.xlsm,.csv" required style="max-width:420px; margin:0 auto;">
+            </div>
+
+            <button type="submit" class="btn btn-primario">Ler planilha e ver prévia</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Colunas reconhecidas automaticamente</h3>
+          <div class="tabela-wrap">
+            <table>
+              <thead>
+                <tr><th>Informação</th><th>Nomes aceitos no cabeçalho</th><th>Observação</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Vendedor</strong></td><td>Vendedor, Responsável, Líder, Membro</td><td>Células em branco repetem o vendedor da linha acima.</td></tr>
+                <tr><td><strong>Comprador</strong></td><td>Comprador, Nome, Cliente, Participante</td><td>Obrigatória para identificar a linha.</td></tr>
+                <tr><td><strong>Quantidade</strong></td><td>Quantidade, Qtd, Qtde, Nomes, Cotas</td><td>Se faltar, usa <em>Valor ÷ {{ VALOR_UNIDADE|brl }}</em> (ou 1 por linha).</td></tr>
+                <tr><td><strong>Contato</strong></td><td>Contato, WhatsApp, Telefone, Celular</td><td>Opcional.</td></tr>
+                <tr><td><strong>Status / Pago</strong></td><td>Pago, Status, Situação, Confirmado, Ok</td><td>Aceita Sim/Não, Pago/Pendente, OK, ✅, Pix, etc.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      {% else %}
+        {# Etapa 2: Prévia da importação #}
+        <div class="card">
+          <h1>Prévia da planilha: {{ nome_arquivo }}</h1>
+          <p class="subtitulo">{{ total_linhas }} linhas válidas lidas • confira os totais por vendedor antes de confirmar.</p>
+
+          {% if avisos %}
+            <div class="flash aviso">
+              <strong>Avisos encontrados:</strong>
+              <ul style="margin:6px 0 0; padding-left:18px;">
+                {% for a in avisos[:20] %}<li>{{ a }}</li>{% endfor %}
+                {% if avisos|length > 20 %}<li>… e mais {{ avisos|length - 20 }} aviso(s).</li>{% endif %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <section class="stats">
+            <div class="stat destaque">
+              <div class="lbl">Nomes Pagos</div>
+              <div class="val">{{ tot_ok }}</div>
+              <div class="det">{{ (tot_ok * VALOR_UNIDADE)|brl }}</div>
+            </div>
+            <div class="stat">
+              <div class="lbl">Nomes Pendentes</div>
+              <div class="val">{{ tot_pend }}</div>
+              <div class="det">{{ (tot_pend * VALOR_UNIDADE)|brl }}</div>
+            </div>
+            <div class="stat">
+              <div class="lbl">Total Geral na Planilha</div>
+              <div class="val">{{ tot_ok + tot_pend }}</div>
+              <div class="det">{{ ((tot_ok + tot_pend) * VALOR_UNIDADE)|brl }}</div>
+            </div>
+          </section>
+
+          <h3>Resumo por vendedor</h3>
+          <div class="tabela-wrap" style="margin-bottom:18px;">
+            <table>
+              <thead>
+                <tr><th>Vendedor</th><th>Pagos</th><th>Pendentes</th><th>Total</th><th>Valor (pagos)</th></tr>
+              </thead>
+              <tbody>
+                {% for nome, v in linhas %}
+                  <tr>
+                    <td>
+                      <strong>{{ nome }}</strong>
+                      {% if v.novo %}<span class="badge novo">Novo</span>{% endif %}
+                    </td>
+                    <td>{{ v.ok }}</td>
+                    <td>{{ v.pend }}</td>
+                    <td><strong>{{ v.ok + v.pend }}</strong></td>
+                    <td>{{ (v.ok * VALOR_UNIDADE)|brl }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Amostra das primeiras linhas lidas</h3>
+          <div class="tabela-wrap" style="margin-bottom:18px;">
+            <table>
+              <thead>
+                <tr><th>Vendedor</th><th>Comprador</th><th>Qtd</th><th>Contato</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {% for e in amostra %}
+                  <tr>
+                    <td>{{ e.vendedor }}</td>
+                    <td>{{ e.comprador }}</td>
+                    <td>{{ e.qtd }}</td>
+                    <td>{{ e.contato or '—' }}</td>
+                    <td>
+                      {% if e.ok %}<span class="badge ok">Pago</span>{% else %}<span class="badge pend">Pendente</span>{% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <form method="post" action="{{ url_for('admin_importar') }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="acao" value="aplicar">
+            <input type="hidden" name="token" value="{{ token }}">
+
+            <div class="field">
+              <label class="campo">Como deseja importar?</label>
+              <label class="check-inline" style="margin-right:18px; margin-bottom:8px;">
+                <input type="radio" name="modo" value="sincronizar" checked>
+                Sincronizar (atualiza a lista importada anterior, mantendo vendas manuais)
+              </label>
+              <br>
+              <label class="check-inline">
+                <input type="radio" name="modo" value="adicionar">
+                Adicionar (soma estas linhas ao que já existe no banco)
+              </label>
+            </div>
+
+            <div class="field">
+              <label class="check-inline">
+                <input type="checkbox" name="contar" value="1">
+                Marcar também as linhas pendentes como pagas
+              </label>
+            </div>
+
+            <div class="acoes">
+              <button type="submit" class="btn btn-primario">Confirmar e aplicar importação</button>
+              <a href="{{ url_for('admin_importar') }}" class="btn btn-sec">Cancelar</a>
+            </div>
+          </form>
+        </div>
+      {% endif %}
+
+    {# ======================== TELA: BANCO & CONFIG ======================== #}
+    {% elif tela == 'banco' %}
+      <section class="stats">
+        <div class="stat destaque">
+          <div class="lbl">Arrecadado (Pagos)</div>
+          <div class="val">{{ res.arrecadado|brl }}</div>
+          <div class="det">{{ res.pagos }} de {{ res.total_nomes }} nomes</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Pendentes</div>
+          <div class="val">{{ res.pendentes }}</div>
+          <div class="det">{{ (res.pendentes * VALOR_UNIDADE)|brl }}</div>
+        </div>
+        <div class="stat">
+          <div class="lbl">Meta Atual</div>
+          <div class="val">{{ cfg.meta|brl }}</div>
+          <div class="det">{{ res.pct }}% concluído</div>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Configurações da rifa</h2>
+          <form method="post" action="{{ url_for('salvar_config') }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <div class="field">
+              <label class="campo" for="titulo">Título do sistema</label>
+              <input id="titulo" name="titulo" type="text" value="{{ cfg.titulo }}" required>
+            </div>
+            <div class="field">
+              <label class="campo" for="premio_principal">Prêmio principal (sorteio)</label>
+              <input id="premio_principal" name="premio_principal" type="text" value="{{ cfg.premio_principal }}" required>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="campo" for="meta">Meta (R$)</label>
+                <input id="meta" name="meta" type="number" min="10" step="10" value="{{ cfg.meta }}" required>
+              </div>
+              <div class="field">
+                <label class="campo" for="premio_vendedor">Prêmio 1º vendedor (R$)</label>
+                <input id="premio_vendedor" name="premio_vendedor" type="number" min="0" step="10" value="{{ cfg.premio_vendedor }}" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primario">Salvar configurações</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Logo da igreja e ícone da aba</h2>
+          <div class="logo-preview-wrap">
+            <img src="{{ url_for('logo', v=logo_v) }}" alt="Logo atual">
+            <div style="font-size:13px; color:var(--cor-texto-suave);">
+              {% if tem_logo %}
+                Arquivo ativo: <strong>{{ logo_nome }}</strong><br>
+              {% else %}
+                Exibindo ícone vetorial padrão IEAV.<br>
+              {% endif %}
+              Aceita <strong>PNG, JPG, JPEG, JFIF ou WEBP</strong>.<br>
+              Você também pode colocar <code>logo ieav.jfif</code> direto em <code>static/</code>.
+            </div>
+          </div>
+
+          <form method="post" action="{{ url_for('upload_logo') }}" enctype="multipart/form-data" style="margin-bottom:10px;">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <div class="field">
+              <input type="file" name="logo" accept=".png,.jpg,.jpeg,.jfif,.webp" required>
+            </div>
+            <button type="submit" class="btn btn-destaque">Enviar logo</button>
+          </form>
+
+          {% if tem_logo %}
+            <form method="post" action="{{ url_for('remover_logo') }}" onsubmit="return confirm('Remover o arquivo de logo atual e voltar para o ícone padrão IEAV?');">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <button type="submit" class="btn btn-perigo btn-sm">Usar ícone padrão IEAV</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <h2 style="margin:0;">Banco de vendas</h2>
+          <div class="acoes">
+            <a href="{{ url_for('exportar_xlsx') }}" class="btn btn-ok btn-sm">Exportar Excel (.xlsx)</a>
+            <a href="{{ url_for('exportar_csv') }}" class="btn btn-sec btn-sm">Exportar CSV</a>
+          </div>
+        </div>
+
+        <form method="get" action="{{ url_for('admin_banco') }}" class="grid-3" style="margin-bottom:14px;">
+          <div class="field" style="margin:0;">
+            <input type="text" name="q" value="{{ q }}" placeholder="Buscar nome, contato, vendedor ou #número">
+          </div>
+          <div class="field" style="margin:0;">
+            <select name="vend">
+              <option value="">Todos os vendedores</option>
+              {% for v in vendedores %}
+                <option value="{{ v.id }}" {{ 'selected' if vend == (v.id|string) else '' }}>{{ v.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <select name="status">
+              <option value="">Todos os status</option>
+              <option value="confirmados" {{ 'selected' if status == 'confirmados' else '' }}>Pagos</option>
+              <option value="pendentes" {{ 'selected' if status == 'pendentes' else '' }}>Pendentes</option>
+            </select>
+            <button type="submit" class="btn btn-primario">Filtrar</button>
+          </div>
+        </form>
+
+        <div class="tabela-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Números</th>
+                <th>Vendedor</th>
+                <th>Comprador</th>
+                <th>Contato</th>
+                <th>Qtd / Valor</th>
+                <th>Status</th>
+                <th>Origem</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in linhas %}
+                <tr>
+                  <td>
+                    {% if r.n_ini == r.n_fim %}#{{ r.n_ini|numero }}{% else %}#{{ r.n_ini|numero }}–#{{ r.n_fim|numero }}{% endif %}
+                    <br><small style="color:var(--cor-texto-suave);">{{ r.quando|quando }}</small>
+                  </td>
+                  <td><strong>{{ r.vendedor }}</strong></td>
+                  <td>{{ r.comprador }}</td>
+                  <td>{{ r.contato or '—' }}</td>
+                  <td>{{ r.qtd }}<br><small>{{ (r.qtd * VALOR_UNIDADE)|brl }}</small></td>
+                  <td>
+                    {% if r.pagos == r.qtd %}
+                      <span class="badge ok">Pago</span>
+                    {% else %}
+                      <span class="badge pend">Pendente ({{ r.qtd - r.pagos }})</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="badge {{ 'imp' if r.origem == 'importado' else 'app' }}">{{ 'Excel' if r.origem == 'importado' else 'Manual' }}</span>
+                    {% if r.registrado_por %}<br><small style="color:var(--cor-texto-suave);">por {{ r.registrado_por }}</small>{% endif %}
+                  </td>
+                  <td>
+                    <div class="acoes">
+                      {% if r.pagos < r.qtd %}
+                        <form method="post" action="{{ url_for('confirmar_compra', cid=r.compra_id) }}">
+                          <input type="hidden" name="csrf" value="{{ csrf }}">
+                          <button type="submit" class="btn btn-ok btn-sm">Confirmar</button>
+                        </form>
+                      {% endif %}
+                      <form method="post" action="{{ url_for('excluir_compra', cid=r.compra_id) }}"
+                            onsubmit="return confirm('Excluir esta compra ({{ r.qtd }} nomes)?');">
+                        <input type="hidden" name="csrf" value="{{ csrf }}">
+                        <button type="submit" class="btn btn-perigo btn-sm">Excluir</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="8" style="text-align:center; color:var(--cor-texto-suave); padding:22px;">Nenhum registro encontrado com os filtros atuais.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="paginacao">
+          <div>
+            {% if pagina > 1 %}
+              <a class="btn btn-sec btn-sm" href="{{ url_for('admin_banco', p=pagina-1, q=q, vend=vend, status=status) }}">← Anterior</a>
+            {% endif %}
+          </div>
+          <span>Página {{ pagina }}</span>
+          <div>
+            {% if tem_mais %}
+              <a class="btn btn-sec btn-sm" href="{{ url_for('admin_banco', p=pagina+1, q=q, vend=vend, status=status) }}">Próxima →</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+    {# ======================== TELA: SENHA ======================== #}
+    {% elif tela == 'senha' %}
+      <div class="grid-2">
+        <div class="card">
+          <h1>Alterar minha senha</h1>
+          <p class="subtitulo">Usuário logado: <strong>{{ usuario.nome }}</strong></p>
+          <form method="post" action="{{ url_for('trocar_senha') }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <div class="field">
+              <label class="campo" for="atual">Senha atual</label>
+              <input id="atual" name="atual" type="password" required>
+            </div>
+            <div class="field">
+              <label class="campo" for="nova">Nova senha (mínimo 6 caracteres)</label>
+              <input id="nova" name="nova" type="password" minlength="6" required>
+            </div>
+            <div class="field">
+              <label class="campo" for="confirma">Confirmar nova senha</label>
+              <input id="confirma" name="confirma" type="password" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-primario">Atualizar senha</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Acessos autorizados</h2>
+          <p class="subtitulo">Somente Alan e Vitória têm login neste aplicativo.</p>
+          <table>
+            <thead><tr><th>Usuário</th><th>Ação</th></tr></thead>
+            <tbody>
+              {% for u in usuarios %}
+                <tr>
+                  <td><strong>{{ u.nome }}</strong></td>
+                  <td>
+                    <form method="post" action="{{ url_for('resetar_senha', uid=u.id) }}"
+                          onsubmit="return confirm('Resetar a senha de {{ u.nome }} para a senha inicial?');">
+                      <input type="hidden" name="csrf" value="{{ csrf }}">
+                      <button type="submit" class="btn btn-sec btn-sm">Resetar senha</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    {# ======================== TELA: ERRO ======================== #}
+    {% elif tela == 'erro' %}
+      <div class="card" style="text-align:center; padding:36px 20px;">
+        <h1>{{ titulo_erro }}</h1>
+        <p class="subtitulo">{{ texto_erro }}</p>
+        <a href="{{ url_for('vender') }}" class="btn btn-primario">Voltar para o início</a>
+      </div>
+    {% endif %}
+  </main>
+
+  <footer class="rodape">
+    {{ cfg.titulo }} • {{ cfg.premio_principal }} • {{ VALOR_UNIDADE|brl }} por nome
+  </footer>
+{% endif %}
+
+<script>
+  const VALOR_UNIDADE = {{ VALOR_UNIDADE }};
+  const CSRF_TOKEN = {{ csrf|tojson }};
+
+  function formatarBRL(v) {
+    return "R$ " + Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function atualizarTotal() {
+    const inp = document.getElementById("qtd");
+    const lbl = document.getElementById("totalLabel");
+    if (!inp || !lbl) return;
+    const q = Math.max(1, parseInt(inp.value || "1", 10) || 1);
+    lbl.textContent = formatarBRL(q * VALOR_UNIDADE);
+  }
+
+  function ajustarQtd(delta) {
+    const inp = document.getElementById("qtd");
+    if (!inp) return;
+    const atual = parseInt(inp.value || "1", 10) || 1;
+    inp.value = Math.max(1, Math.min(200, atual + delta));
+    atualizarTotal();
+  }
+
+  function setQtd(n) {
+    const inp = document.getElementById("qtd");
+    if (!inp) return;
+    inp.value = n;
+    atualizarTotal();
+  }
+
+  atualizarTotal();
+
+  async function realizarSorteio() {
+    const btn = document.getElementById("btnSortear");
+    const palcoNum = document.getElementById("palcoNum");
+    const palcoNome = document.getElementById("palcoNome");
+    const palcoDet = document.getElementById("palcoDet");
+    const premio = (document.getElementById("inputPremio").value || "").trim();
+    const qtdEl = document.getElementById("qtdElegiveis");
+
+    btn.disabled = true;
+    palcoNome.textContent = "Sorteando…";
+    palcoDet.textContent = premio ? ("Prêmio: " + premio) : "";
+
+    const anim = setInterval(() => {
+      const rnd = String(Math.floor(Math.random() * 999) + 1).padStart(4, "0");
+      palcoNum.textContent = "#" + rnd;
+    }, 60);
+
+    try {
+      const fd = new FormData();
+      fd.append("premio", premio);
+      const resp = await fetch("{{ url_for('sortear') }}", {
+        method: "POST",
+        headers: { "X-CSRF": CSRF_TOKEN },
+        body: fd
+      });
+      const data = await resp.json();
+
+      await new Promise(r => setTimeout(r, 1500));
+      clearInterval(anim);
+
+      if (!resp.ok) {
+        palcoNum.textContent = "----";
+        palcoNome.textContent = data.erro || "Não foi possível sortear.";
+        palcoDet.textContent = "";
+        btn.disabled = false;
+        return;
+      }
+
+      palcoNum.textContent = "#" + data.numero;
+      palcoNome.textContent = data.comprador;
+      const contatoTxt = data.contato ? (" • Contato: " + data.contato) : "";
+      palcoDet.textContent = "Prêmio: " + data.premio + " • Vendedor: " + data.vendedor + contatoTxt;
+      qtdEl.textContent = data.restantes;
+      btn.disabled = data.restantes <= 0;
+
+      const vazio = document.getElementById("histVazio");
+      if (vazio) vazio.remove();
+      const tbody = document.getElementById("histBody");
+      if (tbody) {
+        const tr = document.createElement("tr");
+
+        const tdNum = document.createElement("td");
+        const stNum = document.createElement("strong");
+        stNum.textContent = "#" + data.numero;
+        tdNum.appendChild(stNum);
+
+        const tdPremio = document.createElement("td");
+        tdPremio.textContent = data.premio;
+
+        const tdComp = document.createElement("td");
+        const stComp = document.createElement("strong");
+        stComp.textContent = data.comprador;
+        tdComp.appendChild(stComp);
+
+        const tdVend = document.createElement("td");
+        tdVend.textContent = data.vendedor;
+
+        const tdCont = document.createElement("td");
+        tdCont.textContent = data.contato || "—";
+
+        const tdData = document.createElement("td");
+        tdData.textContent = data.quando;
+
+        const tdAcao = document.createElement("td");
+        const form = document.createElement("form");
+        form.method = "post";
+        form.action = "/sorteio/" + data.id + "/excluir";
+        form.onsubmit = () => confirm("Desfazer este sorteio e devolver o número para a urna?");
+        const hid = document.createElement("input");
+        hid.type = "hidden";
+        hid.name = "csrf";
+        hid.value = CSRF_TOKEN;
+        const bt = document.createElement("button");
+        bt.type = "submit";
+        bt.className = "btn btn-perigo btn-sm";
+        bt.textContent = "Desfazer";
+        form.appendChild(hid);
+        form.appendChild(bt);
+        tdAcao.appendChild(form);
+
+        tr.append(tdNum, tdPremio, tdComp, tdVend, tdCont, tdData, tdAcao);
+        tbody.prepend(tr);
+      }
+    } catch (e) {
+      clearInterval(anim);
+      palcoNum.textContent = "----";
+      palcoNome.textContent = "Erro de conexão ao sortear.";
+      palcoDet.textContent = "Verifique a internet e tente novamente.";
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
